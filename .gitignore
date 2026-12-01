@@ -2,8 +2,8 @@
 __pycache__/
 *.pyc
 
-# JSON gerado à mão com --fase bril -o (ex.: hello.json do comandos_teste.txt)
+# JSON gerado à mão com --fase bril -o (ex.: hello.json do comandos_teste.md)
 hello.json
 
-# Programas Bril gravados pela demonstração (python -m cool_compiler.demo --salvar)
+# Programas Bril gravados pela demonstração (python -m cool_compiler.demo grava nome.json e nome.bril aqui)
 bril_gerado/

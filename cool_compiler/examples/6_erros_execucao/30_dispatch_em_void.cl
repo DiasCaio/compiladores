@@ -1,4 +1,4 @@
--- Geracao de codigo: um erro de execucao.
+-- Erro de execucao: chamada de metodo (dispatch) sobre um valor void.
 --
 -- O programa percorre uma lista ligada de 3 nos, mas o laco anda 4 vezes. Na
 -- 4a volta, `lista` e void e `lista.valor()` e um dispatch em void: o
@@ -6,9 +6,9 @@
 -- e a linha do dispatch. O brili termina com codigo de saida 2.
 --
 -- Rode com:
---   python -m cool_compiler.main --fase executar cool_compiler/examples/geracao_erros_execucao.cl
+--   python -m cool_compiler.main --fase executar cool_compiler/examples/6_erros_execucao/30_dispatch_em_void.cl
 --
--- Ha um exemplo para cada tipo de erro de execucao em examples/erros_execucao/.
+-- Ha um exemplo para cada tipo de erro de execucao em examples/6_erros_execucao/.
 
 class No {
     valor : Int;

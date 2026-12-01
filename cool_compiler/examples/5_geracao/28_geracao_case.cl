@@ -2,7 +2,7 @@
 -- do ramo do ancestral mais proximo.
 --
 -- Rode com:
---   python -m cool_compiler.main --fase executar cool_compiler/examples/geracao_case.cl
+--   python -m cool_compiler.main --fase executar cool_compiler/examples/5_geracao/28_geracao_case.cl
 
 class Animal { som() : String { "..." }; };
 class Cachorro inherits Animal { som() : String { "au au" }; };

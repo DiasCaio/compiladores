@@ -2,7 +2,7 @@
 -- tres tipos de dispatch (dinamico, implicito e estatico).
 --
 -- Rode com:
---   python -m cool_compiler.main --fase executar cool_compiler/examples/geracao_objetos.cl
+--   python -m cool_compiler.main --fase executar cool_compiler/examples/5_geracao/24_geracao_objetos.cl
 
 class Contador {
     valor : Int <- 10;

@@ -1,8 +1,8 @@
 -- Geracao de codigo: aritmetica, comparacoes e controle de fluxo.
 --
 -- Rode com:
---   python -m cool_compiler.main --fase executar cool_compiler/examples/geracao_aritmetica.cl
--- A saida esperada esta em geracao_aritmetica.esperado.
+--   python -m cool_compiler.main --fase executar cool_compiler/examples/5_geracao/22_geracao_aritmetica.cl
+-- A saida esperada esta em 22_geracao_aritmetica.esperado.
 
 class Main inherits IO {
 

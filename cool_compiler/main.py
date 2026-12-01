@@ -65,46 +65,102 @@ from .sintatico.etapa12_parser import ParseResult, parse, parse_expression
 # ela se mudou para cá junto com o menu.)
 EXAMPLES_DIR = Path(__file__).resolve().parent / "examples"
 
+# Os exemplos ficam em pastas por assunto, na ordem da apresentação, e são
+# numerados em sequência (01, 02, ...) na mesma ordem em que os menus mostram.
+# Esta tabela dá o título de cada pasta nos menus do main.py e do demo.py.
+DESCRICAO_DAS_PASTAS = {
+    "1_basicos": "Para começar: prints, contas, texto, variáveis, if, while e métodos",
+    "2_lexico": "Análise léxica: tokens, maiúsculas/minúsculas, comentários e erros léxicos",
+    "3_sintatico": "Análise sintática: precedência, construções e erros de sintaxe",
+    "4_semantico": "Análise semântica: tipos, herança, join, tipo coringa e erros semânticos",
+    "5_geracao": "Geração de código: programas completos rodando no brili",
+    "6_erros_execucao": "Erros de execução: compilam sem erro, mas falham ao rodar",
+}
+
+
+def listar_exemplos() -> list[Path]:
+    """Todos os .cl de examples/, na ordem dos menus (pasta, depois número)."""
+    return sorted(EXAMPLES_DIR.rglob("*.cl"),
+                  key=lambda p: (p.parent != EXAMPLES_DIR, p.as_posix()))
+
+
+def titulo_da_pasta(pasta: Path) -> str:
+    """'1_basicos/  Para começar: ...' (ou só o nome, se a pasta não estiver na tabela)."""
+    nome = pasta.relative_to(EXAMPLES_DIR).as_posix()
+    descricao = DESCRICAO_DAS_PASTAS.get(nome, "")
+    return f"{nome}/  {descricao}".rstrip()
+
 
 # --------------------------------------------------------------------------
 # 1. Escolha do arquivo
 # --------------------------------------------------------------------------
 
 def escolher_arquivo_exemplo() -> Path:
-    """Lista os arquivos .cl da pasta examples/ e deixa o usuário
-    escolher um deles digitando o número correspondente.
+    """Lista os arquivos .cl de examples/, agrupados por pasta, e deixa o
+    usuário escolher um deles pelo número.
+
+    A ordem é a mesma do menu do demo.py, e o número do menu é o mesmo do
+    nome do arquivo (03_contas.cl é o 3). Uma resposta inválida faz a
+    pergunta de novo, em vez de terminar com um erro do Python.
     """
-    arquivos = sorted(EXAMPLES_DIR.glob("*.cl"))
+    arquivos = listar_exemplos()
     if not arquivos:
         print(f"Nenhum arquivo .cl encontrado em {EXAMPLES_DIR}")
         sys.exit(1)
 
     print("Arquivos disponíveis em examples/:")
+    pasta_atual = None
     for indice, caminho in enumerate(arquivos, start=1):
-        print(f"  {indice}. {caminho.name}")
+        if caminho.parent != pasta_atual:
+            pasta_atual = caminho.parent
+            if pasta_atual != EXAMPLES_DIR:
+                print(f"\n  {titulo_da_pasta(pasta_atual)}")
+        print(f"    {indice:>2}. {caminho.name}")
 
     print("\n")
-    escolha = input("Digite o número do arquivo: ")
-    print('\n')
-    return arquivos[int(escolha) - 1]
+    while True:
+        try:
+            escolha = input("Digite o número do arquivo: ").strip()
+        except EOFError:                    # entrada fechada (Ctrl+Z / Ctrl+D)
+            sys.exit(1)
+        if escolha.isdigit() and 1 <= int(escolha) <= len(arquivos):
+            print('\n')
+            return arquivos[int(escolha) - 1]
+        print(f"Opção inválida: digite um número de 1 a {len(arquivos)}.")
+
+
+def localizar_exemplo(texto: str) -> Optional[Path]:
+    """Acha um .cl a partir de um caminho, de um nome ou do número do menu.
+
+    Os exemplos são numerados na ordem do menu (03_contador.cl), então valem:
+        cool_compiler/examples/03_contador.cl   caminho completo
+        03_contador.cl                          só o nome, em qualquer subpasta
+        03_contador                             o nome sem o .cl
+        3                                       só o número do menu
+    Devolve None se nada servir. Também é usado pelo demo.py.
+    """
+    caminho = Path(texto)
+    if caminho.is_file():
+        return caminho
+
+    candidatos = sorted(EXAMPLES_DIR.rglob("*.cl"))
+    if texto.isdigit():
+        prefixo = f"{int(texto):02d}_"
+        candidatos = [c for c in candidatos if c.name.startswith(prefixo)]
+    else:
+        nome = texto if texto.endswith(".cl") else texto + ".cl"
+        candidatos = [c for c in candidatos
+                      if c.name == Path(nome).name and c.as_posix().endswith(Path(nome).as_posix())]
+    return candidatos[0] if candidatos else None
 
 
 def resolver_caminho(texto: str) -> Path:
-    """Aceita um caminho qualquer ou só o nome de um exemplo.
-
-    Assim `--expr` à parte, tanto `cool_compiler/examples/contador.cl` quanto
-    `contador.cl` funcionam, de qualquer diretório.
-    """
-    caminho = Path(texto)
-    if caminho.exists():
-        return caminho
-
-    alternativo = EXAMPLES_DIR / texto
-    if alternativo.exists():
-        return alternativo
-
-    print(f"Arquivo não encontrado: {texto}")
-    sys.exit(1)
+    """Como localizar_exemplo, mas encerra com uma mensagem se não achar."""
+    caminho = localizar_exemplo(texto)
+    if caminho is None:
+        print(f"Arquivo não encontrado: {texto}")
+        sys.exit(1)
+    return caminho
 
 
 # --------------------------------------------------------------------------

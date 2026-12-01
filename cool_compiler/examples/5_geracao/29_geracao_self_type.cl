@@ -1,7 +1,7 @@
 -- Geracao de codigo: SELF_TYPE (retornos e new SELF_TYPE), copy e type_name.
 --
 -- Rode com:
---   python -m cool_compiler.main --fase executar cool_compiler/examples/geracao_self_type.cl
+--   python -m cool_compiler.main --fase executar cool_compiler/examples/5_geracao/29_geracao_self_type.cl
 
 class Ponto {
     x : Int;

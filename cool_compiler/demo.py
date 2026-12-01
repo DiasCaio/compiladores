@@ -4,15 +4,17 @@ Uso, a partir da raiz do repositório:
 
     python -m cool_compiler.demo                  menu com os exemplos
     python -m cool_compiler.demo arquivo.cl       vai direto para um arquivo
+                                                  (nome, nome sem .cl ou número)
     python -m cool_compiler.demo --direto         sem pausas entre as fases
     python -m cool_compiler.demo --sem-cor        sem cores
-    python -m cool_compiler.demo --salvar         grava o Bril em bril_gerado/
-    python -m cool_compiler.demo --salvar --pasta X   grava o Bril em X/
+    python -m cool_compiler.demo --pasta X        grava o Bril em X/ em vez de bril_gerado/
+    python -m cool_compiler.demo --nao-salvar     não grava nada no disco
 
-Sem --salvar, o programa Bril só existe na memória: vai do gerador direto
-para o brili pelo stdin, sem passar pelo disco. Com --salvar, cada exemplo
-compilado deixa dois arquivos na pasta: nome.json (o que o brili lê) e
-nome.bril (o mesmo programa em texto, para ler no editor).
+Cada exemplo compilado deixa dois arquivos em bril_gerado/, com o nome do
+exemplo: nome.json (o programa Bril completo, o que o brili lê, com @main, os
+métodos do programa e o runtime) e nome.bril (o mesmo programa em texto, para
+ler no editor). A execução não depende desses arquivos: o JSON vai do gerador
+direto para o brili pelo stdin. Com --nao-salvar, nada é gravado.
 
 O main.py é a ferramenta de linha de comando: uma fase por vez, saída fácil
 de redirecionar. Este arquivo é a vitrine: roda TODAS as fases em sequência,
@@ -37,6 +39,7 @@ from .geracao.etapa21_bril import formatar_json, formatar_texto
 from .geracao.etapa27_gerador import generate
 from .geracao.etapa28_executor import BriliNaoEncontrado, executar
 from .lexico.etapa1_tokens import TokenType
+from .main import listar_exemplos, localizar_exemplo, titulo_da_pasta
 from .lexico.etapa5_lexer import tokenize
 from .semantico.etapa14_tipos_basicos import IO, OBJECT
 from .semantico.etapa20_verificador import SemanticResult, analyze
@@ -136,20 +139,20 @@ def descricao(caminho: Path) -> str:
 
 def escolher_arquivo() -> Optional[Path]:
     """Mostra os exemplos agrupados por pasta; devolve None para sair."""
-    arquivos = sorted(EXAMPLES_DIR.rglob("*.cl"),
-                      key=lambda p: (p.parent != EXAMPLES_DIR, p.as_posix()))
+    arquivos = listar_exemplos()               # mesma ordem e números do main.py
     print()
     print(cor("━" * LARGURA, "titulo"))
     print(cor("  Compilador COOL → Bril  ·  demonstração guiada", "titulo"))
     print(cor("━" * LARGURA, "titulo"))
 
+    largura_nome = max(len(caminho.name) for caminho in arquivos) + 2
     pasta_atual = None
     for indice, caminho in enumerate(arquivos, start=1):
         if caminho.parent != pasta_atual:
             pasta_atual = caminho.parent
-            print("\n  " + cor(pasta_atual.relative_to(EXAMPLES_DIR.parent).as_posix() + "/",
-                               "forte"))
-        print(f"  {indice:>3}. {caminho.name:<32}{cor(descricao(caminho), 'fraco')}")
+            if pasta_atual != EXAMPLES_DIR:
+                print("\n  " + cor(titulo_da_pasta(pasta_atual), "forte"))
+        print(f"  {indice:>3}. {caminho.name:<{largura_nome}}{cor(descricao(caminho), 'fraco')}")
 
     while True:
         try:
@@ -162,8 +165,8 @@ def escolher_arquivo() -> Optional[Path]:
             continue
         if escolha.isdigit() and 1 <= int(escolha) <= len(arquivos):
             return arquivos[int(escolha) - 1]
-        caminho = Path(escolha.strip('"'))
-        if caminho.is_file():
+        caminho = localizar_exemplo(escolha.strip('"'))   # nome ou caminho
+        if caminho is not None:
             return caminho
         print(cor("  Não encontrei esse exemplo nem esse arquivo. Tente de novo.", "erro"))
 
@@ -412,20 +415,20 @@ def main() -> None:
     parser.add_argument("arquivo", nargs="?", help="um .cl; sem ele, abre o menu")
     parser.add_argument("--direto", action="store_true", help="sem pausas entre as fases")
     parser.add_argument("--sem-cor", action="store_true", help="sem cores no terminal")
-    parser.add_argument("--salvar", action="store_true",
-                        help="grava nome.json e nome.bril de cada exemplo compilado")
     parser.add_argument("--pasta", default="bril_gerado",
-                        help="com --salvar: onde gravar (padrão: bril_gerado/)")
+                        help="onde gravar nome.json e nome.bril (padrão: bril_gerado/)")
+    parser.add_argument("--nao-salvar", action="store_true",
+                        help="não grava o programa Bril no disco")
+    parser.add_argument("--salvar", action="store_true",
+                        help=argparse.SUPPRESS)    # o padrão agora já é salvar
     configurar_saida_utf8()                    # antes do --help, que tem acentos
     argumentos = parser.parse_args()
     preparar_terminal(argumentos.sem_cor)
-    pasta_saida = Path(argumentos.pasta) if argumentos.salvar else None
+    pasta_saida = None if argumentos.nao_salvar else Path(argumentos.pasta)
 
     if argumentos.arquivo is not None:
-        caminho = Path(argumentos.arquivo)
-        if not caminho.is_file():
-            caminho = EXAMPLES_DIR / argumentos.arquivo
-        if not caminho.is_file():
+        caminho = localizar_exemplo(argumentos.arquivo)   # caminho, nome ou número
+        if caminho is None:
             sys.exit(f"Arquivo não encontrado: {argumentos.arquivo}")
         demonstrar(caminho, Pausa(not argumentos.direto), pasta_saida)
         return

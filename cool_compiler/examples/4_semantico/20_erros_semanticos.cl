@@ -1,6 +1,6 @@
 -- Erros semanticos DELIBERADOS, isolados entre codigo valido.
 --
--- Este arquivo e para a fase semantica o que erros_sintaticos.cl e para a
+-- Este arquivo e para a fase semantica o que 15_erros_sintaticos.cl e para a
 -- fase sintatica. So que aqui a GRAMATICA esta perfeita: o parser monta a
 -- arvore inteira sem reclamar de nada. Os problemas so aparecem quando se
 -- pergunta se o programa FAZ SENTIDO.

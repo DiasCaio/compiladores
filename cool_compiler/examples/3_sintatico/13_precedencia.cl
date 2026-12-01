@@ -1,7 +1,7 @@
 -- Exercita a tabela de precedencia e a associatividade dos operadores.
 --
 -- Este arquivo testa o FORMATO da arvore, nao os tipos: a verificacao de tipos
--- e assunto da fase semantica (veja verificacao_de_tipos.cl). Para conferir,
+-- e assunto da fase semantica (veja 16_verificacao_de_tipos.cl). Para conferir,
 -- olhe quem ficou MAIS FUNDO no desenho: quem esta mais fundo foi agrupado
 -- primeiro, ou seja, liga mais forte.
 

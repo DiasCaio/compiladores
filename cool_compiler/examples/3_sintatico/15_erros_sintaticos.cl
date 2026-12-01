@@ -1,6 +1,6 @@
 -- Erros sintaticos DELIBERADOS, isolados entre codigo valido.
 --
--- Este arquivo e para a fase sintatica o que erros_lexicos.cl e para a fase
+-- Este arquivo e para a fase sintatica o que 12_erros_lexicos.cl e para a fase
 -- lexica: prova que o parser NAO aborta no primeiro erro. Ele registra o erro,
 -- descarta tokens ate um ponto seguro (';', '}' ou 'class') e continua, para
 -- que uma unica execucao reporte varios problemas.

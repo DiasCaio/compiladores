@@ -2,7 +2,7 @@
 -- entre Strings.
 --
 -- Rode com:
---   python -m cool_compiler.main --fase executar cool_compiler/examples/geracao_strings.cl
+--   python -m cool_compiler.main --fase executar cool_compiler/examples/5_geracao/23_geracao_strings.cl
 
 class Main inherits IO {
 
